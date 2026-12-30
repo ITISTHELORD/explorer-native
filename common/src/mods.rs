@@ -205,15 +205,17 @@ mod tests {
         assert!(safe_file("date-stamp.rhai") && !safe_file(".rhai"));
     }
 
-    /// The repository's catalog: every mod file is listed, every listed file exists and is a real mod (checked on every PR).
+    /// Explorer Native omits the upstream mod store. Exercise file and parser
+    /// consistency against a small catalog included in every source archive.
     #[test]
-    fn repo_catalog_matches_files() {
-        let d = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../mods");
+    fn sample_catalog_matches_files() {
+        let d = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/mods");
         let idx = parse_index(&std::fs::read_to_string(d.join("index.txt")).unwrap());
         let mut files: Vec<String> = std::fs::read_dir(&d).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).filter(|n| (n.ends_with(".txt") || n.ends_with(".rhai")) && n != "index.txt" && n != "verified.txt").collect();
         files.sort();
         let mut listed: Vec<String> = idx.iter().map(|e| e.file.clone()).collect();
         listed.sort();
+        assert!(!files.is_empty(), "sample catalog must contain a mod");
         assert_eq!(files, listed, "mods/index.txt must list exactly the mod files");
         for f in files.iter().filter(|f| f.ends_with(".txt")) {
             assert!(!parse(&std::fs::read_to_string(d.join(f)).unwrap()).is_empty(), "{f} has no hotkey / command / startup line");

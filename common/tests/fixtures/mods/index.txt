@@ -1,0 +1,2 @@
+# file | display name | summary | author
+sample.txt | Sample | Parser fixture | Explorer Native

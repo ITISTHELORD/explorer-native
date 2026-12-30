@@ -1,0 +1,2 @@
+# Parser fixture only. Tests never launch this command.
+command Example = notepad.exe

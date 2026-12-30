@@ -1,26 +1,43 @@
-# Explorer Native 0.8.2
+# Explorer Native
 
-A Windows file manager built in Rust with a compact ribbon, folder-specific views, tab recovery, file previews and indexed search. It uses Windows Shell file operations for copy, move, recycle and permanent deletion. The optional helper handles removable volumes, Win+E and opening file locations.
+A tabbed Windows file manager built in Rust. Browse a folder in Details view, preview a picture, jump to a copied path or search inside the current folder. A compact ribbon keeps file operations close at hand.
 
-## Build and test
+**0.8.2 for Windows x64** · [Build and optional integrations](docs/setup.md) · [Benchmarks and CSV](docs/benchmarks.md) · [Credits](THIRD-PARTY-NOTICES.md)
 
-On 64-bit Windows, install a recent stable Rust MSVC toolchain with the Visual C++ build tools and Windows SDK. Run these commands from the repository root.
+![Explorer Native in Details view with a compact ribbon and a generated editorial folder](docs/images/editorial.png)
 
-```powershell
-cargo test --locked --workspace
-cargo build --locked --release -p rust-explorer
-cargo test --locked --manifest-path plugins/rust-explorer/drive-listener/Cargo.toml
-cargo build --locked --release --manifest-path plugins/rust-explorer/drive-listener/Cargo.toml
-```
+## Everyday controls
 
-The main executable is `target/release/rust-explorer.exe`. The optional helper has its own Cargo workspace and outputs `plugins/rust-explorer/drive-listener/target/release/native-drives.exe`. For the two to work together, name the files `Explorer Native.exe` and `Explorer Native Drives.exe` and put them side by side. The listener retains its own 0.8.1 version.
+| To do this | Use |
+| --- | --- |
+| Browse a folder or drive | Enter its path in the address bar. Open **This PC** to see available drives. |
+| Find an item | Press **Ctrl+F**, use the search control, or enter search text in the path bar. Check the search scope before expanding it. |
+| Revisit a project | Pin it in Quick access. The app remembers folder views and keeps local recovery information for tabs. |
+| Reveal a path from another app | Copy a file or folder path, then choose **Reveal copied path**. The command highlights a file instead of launching it. |
+| Run a command here | Open **Terminal** from Home. |
+| Copy, move or remove files | Use the ribbon or Windows Shell menu. Check the destination and the difference between recycling and permanent deletion before confirming. |
 
-Building does not change Windows defaults or install startup entries. Run the main program first. Only run the helper if you want drive handling. Its optional `--integrate-folders` mode also handles Win+E and can redirect newly opened ordinary Explorer windows to Native.
+![Search results for notes inside the sample editorial folder](docs/images/search.png)
 
-## Integration and privacy
+Both captures use a generated sample tree. File names, sizes and dates are examples.
 
-Everything Native and Windhawk are separate optional applications. Windhawk File Operation Styler requires a matching executable path in its inclusion list. Folder settings and saved window sessions can include local paths. Personal settings, shell registrations and caches are excluded from this source snapshot.
+## Build the main window
 
-## Source and credits
+Install stable Rust with the x64 MSVC target, Visual Studio C++ Build Tools and a Windows SDK. From the repository root run these commands in PowerShell.
 
-This version derives from [HuhDept/WinRust](https://github.com/HuhDept/WinRust). It includes the file manager, picker, shared Rust code and drive listener. The root Cargo workspace is scoped to these components. The upstream desktop installer and unrelated plugins are omitted. See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE) for the applicable terms. Preserve attribution when redistributing.
+~~~powershell
+cargo build --release --locked -p rust-explorer
+.\target\release\rust-explorer.exe --new-window "$env:USERPROFILE\Documents"
+~~~
+
+The main window runs independently. No helper, start-up entry, folder association or Windhawk mod is needed to try it. To add removable-drive handling, Win+E or forwarding of selected locations, see the [helper guide](docs/setup.md#optional-helper).
+
+## Measured behaviour
+
+On the [test system](docs/benchmarks.md), launching a new process and reaching 5,000 listed files took a median **356.4 ms**. Its median working set one second later was **51.55 MiB**. The test used pre-generated files, a fresh profile for each process and a warm filesystem. It excludes any separate indexer or listener.
+
+## Scope and licence
+
+Explorer Native adapts [HuhDept/WinRust](https://github.com/HuhDept/WinRust). Windows still owns the system shell, special locations and system dialogs. The repository includes the file manager, shared code, picker and optional listener. It omits the upstream desktop installer and unrelated plugins.
+
+Distributed under [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE). Preserve the original attribution. See [third-party notices](THIRD-PARTY-NOTICES.md) and [contributing](CONTRIBUTING.md).
