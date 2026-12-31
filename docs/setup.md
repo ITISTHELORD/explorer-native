@@ -8,6 +8,7 @@ Start the release build on a sample folder. If the Windows Documents folder is r
 
 ~~~powershell
 $folder = [Environment]::GetFolderPath('MyDocuments')
+if (!$folder -or !(Test-Path -LiteralPath $folder -PathType Container)) { throw 'Choose an existing folder first.' }
 .\target\release\rust-explorer.exe --new-window $folder
 ~~~
 

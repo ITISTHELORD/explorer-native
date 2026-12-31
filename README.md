@@ -27,17 +27,22 @@ Install stable Rust with the x64 MSVC target, Visual Studio C++ Build Tools and 
 
 ~~~powershell
 cargo build --release --locked -p rust-explorer
-.\target\release\rust-explorer.exe --new-window "$env:USERPROFILE\Documents"
+$sample = Join-Path $env:TEMP ('explorer-native-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $sample -ErrorAction Stop | Out-Null
+Set-Content -LiteralPath (Join-Path $sample 'notes.txt') -Value 'Sample notes'
+.\target\release\rust-explorer.exe --new-window $sample
 ~~~
 
-The main window runs independently. No helper, start-up entry, folder association or Windhawk mod is needed to try it. To add removable-drive handling, Win+E or forwarding of selected locations, see the [helper guide](docs/setup.md#optional-helper).
+The example creates a temporary folder with one text file. Press **Ctrl+F**, search for `notes` and choose **Clear** to return. You can delete the sample folder after closing the window. Opening a folder can add it to local session recovery. No helper, start-up entry, folder association or Windhawk mod is needed to try it. To add removable-drive handling, Win+E or forwarding of selected locations, see the [helper guide](docs/setup.md#optional-helper).
 
 ## Measured behaviour
 
-On the [test system](docs/benchmarks.md), launching a new process and reaching 5,000 listed files took a median **356.4 ms**. Its median working set one second later was **51.55 MiB**. The test used pre-generated files, a fresh profile for each process and a warm filesystem. It excludes any separate indexer or listener.
+On the [test system](docs/benchmarks.md), launching a new process and reaching 5,000 listed files took a median **427.9 ms**. Its median working set one second later was **51.54 MiB**. The test used pre-generated files, a fresh profile for each process and a warm filesystem. It excludes any separate indexer or listener.
 
 ## Scope and licence
 
 Explorer Native adapts [HuhDept/WinRust](https://github.com/HuhDept/WinRust). Windows still owns the system shell, special locations and system dialogs. The repository includes the file manager, shared code, picker and optional listener. It omits the upstream desktop installer and unrelated plugins.
 
 Distributed under [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE). Preserve the original attribution. See [third-party notices](THIRD-PARTY-NOTICES.md) and [contributing](CONTRIBUTING.md).
+
+[Report a security issue](SECURITY.md)
